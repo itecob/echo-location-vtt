@@ -12,13 +12,13 @@ It was created for OpenAI Build Week with Codex CLI/TUI using GPT-5.6 Terra. Cod
 
 - Records microphone audio from a global Ctrl+Space hotkey on Linux/X11.
 - Transcribes locally with Faster-Whisper using the CPU INT8 configuration and the Systran/faster-whisper-base model.
-- Places each complete transcription on the clipboard and sends one Ctrl+Shift+V to the focused X11 application.
+- Places each complete transcription on the clipboard, retains it there for reliable delayed delivery, and sends one Ctrl+Shift+V to the focused X11 application.
 - Stores transcript text and timestamps locally in SQLite for later copying.
 - Uses a system-tray workflow with recording and transcription state indicators.
 
 ## Scope and privacy
 
-Echo Location VTT is currently an Ubuntu/Linux X11 MVP. Audio is recorded into a temporary WAV file and removed after transcription. During insertion, the app temporarily owns the clipboard and restores the prior text only when no newer user copy has replaced it. Transcript text is stored locally under `~/.local/share/echo-location-vtt/history.sqlite3`. No audio or credentials are committed to this repository.
+Echo Location VTT is currently an Ubuntu/Linux X11 MVP. Audio is recorded into a temporary WAV file and removed after transcription. During insertion, the app places the latest transcription on the system clipboard and retains it there so delayed clipboard requests from target applications can complete. Transcript text is stored locally under `~/.local/share/echo-location-vtt/history.sqlite3`. No audio or credentials are committed to this repository.
 
 Wayland support, cloud transcription, always-listening behavior, cross-platform support, configurable hotkeys, target-specific paste failure handling, and complete packaging are not yet supported.
 

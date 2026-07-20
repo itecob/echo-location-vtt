@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Callable, Protocol
+from typing import Protocol
 
 
 class Clipboard(Protocol):
@@ -17,15 +17,8 @@ class ClipboardPasteInjector:
         self.clipboard = clipboard
         self.paster = paster
 
-    def prepare(self, text: str) -> Callable[[], None]:
-        previous = self.clipboard.text()
+    def prepare(self, text: str) -> None:
         self.clipboard.setText(text)
-
-        def restore() -> None:
-            if self.clipboard.text() == text:
-                self.clipboard.setText(previous)
-
-        return restore
 
     def paste(self) -> None:
         self.paster.paste()
