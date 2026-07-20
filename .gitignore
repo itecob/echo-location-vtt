@@ -1,0 +1,17 @@
+# Local Python environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Local application data and logs
+*.sqlite3
+*.jsonl
+*.log
+
+# Private planning and generated documentation
+.architecture/
+docs/socratic-forge/
+PLAN.md
+PLAN_STATE.md
