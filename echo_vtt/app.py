@@ -3,7 +3,7 @@ from __future__ import annotations
 import threading
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QTimer, Signal, Slot
+from PySide6.QtCore import QObject, QTimer, Qt, Signal, Slot
 from PySide6.QtGui import QAction, QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QListWidget, QMenu, QPushButton, QSystemTrayIcon, QVBoxLayout, QWidget
 
@@ -26,7 +26,7 @@ class MainThreadTextInjector(QObject):
         super().__init__()
         self.injector = injector
         self.event = lambda name, **fields: None
-        self.requested.connect(self._inject)
+        self.requested.connect(self._inject, Qt.QueuedConnection)
 
     def type_text(self, text: str) -> None:
         completed = threading.Event()
