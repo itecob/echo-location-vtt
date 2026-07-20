@@ -40,6 +40,7 @@ def main() -> int:
     app_module.X11TextInjector = RobustX11TextInjector
     app = app_module.TrayApplication()
     audit = AuditStore(Path.home() / '.local' / 'share' / 'echo-location-vtt')
+    app.text_injector.event = audit._event
 
     def record_error(message: str) -> None:
         audit.record_error('E_DICTATION', message)
