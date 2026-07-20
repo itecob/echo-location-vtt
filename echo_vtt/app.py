@@ -40,7 +40,17 @@ class MainThreadTextInjector(QObject):
     def _inject(self, text: str, request: object) -> None:
         completed, result = request
         try:
-            self.injector.type_text(text)
+            restore = self.injector.prepare(text)
+        except Exception as exc:
+            result["error"] = exc
+            completed.set()
+            return
+        QTimer.singleShot(0, lambda: self._paste_after_publish(restore, completed, result))
+
+    def _paste_after_publish(self, restore, completed, result: dict[str, Exception]) -> None:
+        try:
+            self.injector.paste()
+            QTimer.singleShot(1000, restore)
         except Exception as exc:
             result["error"] = exc
         finally:
@@ -74,7 +84,6 @@ class TrayApplication:
         clipboard_injector = ClipboardPasteInjector(
             self.qt.clipboard(),
             x11_injector,
-            lambda callback: QTimer.singleShot(250, callback),
         )
         self.text_injector = MainThreadTextInjector(clipboard_injector)
         self.controller = DictationController(VoiceInputService(), self.text_injector, self.store)

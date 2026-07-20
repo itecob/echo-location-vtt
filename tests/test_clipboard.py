@@ -23,26 +23,27 @@ class FakePaster:
 def test_paste_preserves_full_long_text_and_restores_prior_clipboard() -> None:
     clipboard = FakeClipboard("user clipboard")
     paster = FakePaster()
-    callbacks = []
-    injector = ClipboardPasteInjector(clipboard, paster, callbacks.append)
+    injector = ClipboardPasteInjector(clipboard, paster)
     text = "long transcription with % and unicode ✓ " * 100
 
-    injector.type_text(text)
+    restore = injector.prepare(text)
 
     assert clipboard.text() == text
+    assert paster.calls == 0
+    injector.paste()
     assert paster.calls == 1
-    callbacks.pop()()
+    restore()
     assert clipboard.text() == "user clipboard"
 
 
 def test_restore_does_not_overwrite_newer_clipboard_content() -> None:
     clipboard = FakeClipboard("user clipboard")
     paster = FakePaster()
-    callbacks = []
-    injector = ClipboardPasteInjector(clipboard, paster, callbacks.append)
+    injector = ClipboardPasteInjector(clipboard, paster)
 
-    injector.type_text("dictation")
+    restore = injector.prepare("dictation")
+    injector.paste()
     clipboard.setText("new user copy")
-    callbacks.pop()()
+    restore()
 
     assert clipboard.text() == "new user copy"

@@ -13,18 +13,19 @@ class Paster(Protocol):
 
 
 class ClipboardPasteInjector:
-    def __init__(self, clipboard: Clipboard, paster: Paster, schedule_restore: Callable[[Callable[[], None]], None]) -> None:
+    def __init__(self, clipboard: Clipboard, paster: Paster) -> None:
         self.clipboard = clipboard
         self.paster = paster
-        self.schedule_restore = schedule_restore
 
-    def type_text(self, text: str) -> None:
+    def prepare(self, text: str) -> Callable[[], None]:
         previous = self.clipboard.text()
         self.clipboard.setText(text)
-        self.paster.paste()
 
         def restore() -> None:
             if self.clipboard.text() == text:
                 self.clipboard.setText(previous)
 
-        self.schedule_restore(restore)
+        return restore
+
+    def paste(self) -> None:
+        self.paster.paste()
