@@ -12,7 +12,7 @@ It was created for OpenAI Build Week with Codex CLI/TUI using GPT-5.6 Terra. Cod
 
 - Records microphone audio from a global Ctrl+Space hotkey on Linux/X11.
 - Transcribes locally with Faster-Whisper using the CPU INT8 configuration and the Systran/faster-whisper-base model.
-- Places each complete transcription on the clipboard and sends one Ctrl+V to the focused X11 application.
+- Places each complete transcription on the clipboard and sends one Ctrl+Shift+V to the focused X11 application.
 - Stores transcript text and timestamps locally in SQLite for later copying.
 - Uses a system-tray workflow with recording and transcription state indicators.
 

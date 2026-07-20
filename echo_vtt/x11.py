@@ -25,8 +25,11 @@ class X11TextInjector:
     def paste(self) -> None:
         control = self._display.keysym_to_keycode(self._XK.XK_Control_L)
         v_key = self._display.keysym_to_keycode(self._XK.XK_v)
+        shift = self._display.keysym_to_keycode(self._XK.XK_Shift_L)
         self._xtest.fake_input(self._display, self._X.KeyPress, control)
+        self._xtest.fake_input(self._display, self._X.KeyPress, shift)
         self._xtest.fake_input(self._display, self._X.KeyPress, v_key)
         self._xtest.fake_input(self._display, self._X.KeyRelease, v_key)
+        self._xtest.fake_input(self._display, self._X.KeyRelease, shift)
         self._xtest.fake_input(self._display, self._X.KeyRelease, control)
         self._display.sync()
