@@ -25,7 +25,7 @@ class MainThreadTextInjector(QObject):
     def __init__(self, injector) -> None:
         super().__init__()
         self.injector = injector
-        self.event = lambda name, **fields: None
+        self.audit_event = lambda name, **fields: None
         self.requested.connect(self._inject, Qt.QueuedConnection)
 
     def type_text(self, text: str) -> None:
@@ -42,7 +42,7 @@ class MainThreadTextInjector(QObject):
         completed, result = request
         try:
             restore = self.injector.prepare(text)
-            self.event("clipboard.prepared", characters=len(text))
+            self.audit_event("clipboard.prepared", characters=len(text))
         except Exception as exc:
             result["error"] = exc
             completed.set()
@@ -52,7 +52,7 @@ class MainThreadTextInjector(QObject):
     def _paste_after_publish(self, restore, completed, result: dict[str, Exception]) -> None:
         try:
             self.injector.paste()
-            self.event("paste.shortcut_sent", shortcut="Control+Shift+V")
+            self.audit_event("paste.shortcut_sent", shortcut="Control+Shift+V")
             QTimer.singleShot(1000, lambda: self._restore_clipboard(restore))
         except Exception as exc:
             result["error"] = exc
@@ -61,7 +61,7 @@ class MainThreadTextInjector(QObject):
 
     def _restore_clipboard(self, restore) -> None:
         restore()
-        self.event("clipboard.restore_checked")
+        self.audit_event("clipboard.restore_checked")
 
 
 class HotkeyListener(threading.Thread):
