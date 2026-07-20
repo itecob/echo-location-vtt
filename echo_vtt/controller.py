@@ -5,9 +5,9 @@ from typing import Protocol
 
 
 class DictationState(Enum):
-    IDLE = 'idle'
-    RECORDING = 'recording'
-    TRANSCRIBING = 'transcribing'
+    IDLE = "idle"
+    RECORDING = "recording"
+    TRANSCRIBING = "transcribing"
 
 
 class Recording(Protocol):
@@ -43,11 +43,13 @@ class DictationController:
             self.state = DictationState.TRANSCRIBING
             recording = self._recording
             self._recording = None
-            if recording is None:
-                raise RuntimeError('Recording state has no recording session.')
-            text = ' '.join(recording.stop_and_transcribe().split())
-            if text:
-                self.store.add(text)
-                self.injector.type_text(text)
-            self.state = DictationState.IDLE
+            try:
+                if recording is None:
+                    raise RuntimeError("Recording state has no recording session.")
+                text = " ".join(recording.stop_and_transcribe().split())
+                if text:
+                    self.store.add(text)
+                    self.injector.type_text(text)
+            finally:
+                self.state = DictationState.IDLE
         return self.state

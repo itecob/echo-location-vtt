@@ -3,10 +3,11 @@ from __future__ import annotations
 import threading
 from pathlib import Path
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, QTimer, Signal, Slot
 from PySide6.QtGui import QAction, QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QListWidget, QMenu, QPushButton, QSystemTrayIcon, QVBoxLayout, QWidget
 
+from .clipboard import ClipboardPasteInjector
 from .controller import DictationController, DictationState
 from .history import TranscriptStore
 from .voice import VoiceInputService
@@ -16,6 +17,34 @@ from .x11 import X11TextInjector
 class Events(QObject):
     state_changed = Signal(str)
     error = Signal(str)
+
+
+class MainThreadTextInjector(QObject):
+    requested = Signal(str, object)
+
+    def __init__(self, injector) -> None:
+        super().__init__()
+        self.injector = injector
+        self.requested.connect(self._inject)
+
+    def type_text(self, text: str) -> None:
+        completed = threading.Event()
+        result: dict[str, Exception] = {}
+        self.requested.emit(text, (completed, result))
+        if not completed.wait(timeout=2):
+            raise RuntimeError("Timed out while pasting text into the focused window.")
+        if "error" in result:
+            raise result["error"]
+
+    @Slot(str, object)
+    def _inject(self, text: str, request: object) -> None:
+        completed, result = request
+        try:
+            self.injector.type_text(text)
+        except Exception as exc:
+            result["error"] = exc
+        finally:
+            completed.set()
 
 
 class HotkeyListener(threading.Thread):
@@ -41,7 +70,14 @@ class TrayApplication:
         self.qt = QApplication([])
         data_dir = Path.home() / '.local' / 'share' / 'echo-location-vtt'
         self.store = TranscriptStore(data_dir / 'history.sqlite3')
-        self.controller = DictationController(VoiceInputService(), X11TextInjector(), self.store)
+        x11_injector = X11TextInjector()
+        clipboard_injector = ClipboardPasteInjector(
+            self.qt.clipboard(),
+            x11_injector,
+            lambda callback: QTimer.singleShot(250, callback),
+        )
+        self.text_injector = MainThreadTextInjector(clipboard_injector)
+        self.controller = DictationController(VoiceInputService(), self.text_injector, self.store)
         self.events = Events()
         self.events.state_changed.connect(self.set_state)
         self.events.error.connect(self.show_error)

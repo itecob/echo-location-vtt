@@ -12,15 +12,15 @@ It was created for OpenAI Build Week with Codex CLI/TUI using GPT-5.6 Terra. Cod
 
 - Records microphone audio from a global Ctrl+Space hotkey on Linux/X11.
 - Transcribes locally with Faster-Whisper using the CPU INT8 configuration and the Systran/faster-whisper-base model.
-- Inserts normalized text into the focused X11 application with XTEST.
+- Places each complete transcription on the clipboard and sends one Ctrl+V to the focused X11 application.
 - Stores transcript text and timestamps locally in SQLite for later copying.
 - Uses a system-tray workflow with recording and transcription state indicators.
 
 ## Scope and privacy
 
-Echo Location VTT is currently an Ubuntu/Linux X11 MVP. Audio is recorded into a temporary WAV file and removed after transcription. Transcript text is stored locally under `~/.local/share/echo-location-vtt/history.sqlite3`. No audio or credentials are committed to this repository.
+Echo Location VTT is currently an Ubuntu/Linux X11 MVP. Audio is recorded into a temporary WAV file and removed after transcription. During insertion, the app temporarily owns the clipboard and restores the prior text only when no newer user copy has replaced it. Transcript text is stored locally under `~/.local/share/echo-location-vtt/history.sqlite3`. No audio or credentials are committed to this repository.
 
-Wayland support, cloud transcription, always-listening behavior, cross-platform support, configurable hotkeys, polished Unicode injection, and complete packaging are not yet supported.
+Wayland support, cloud transcription, always-listening behavior, cross-platform support, configurable hotkeys, target-specific paste failure handling, and complete packaging are not yet supported.
 
 ## Requirements
 
@@ -45,7 +45,7 @@ Install `alsa-utils` with your distribution package manager if `arecord` is unav
 Run from the repository root so Python can import the local package:
 
 ```bash
-.venv/bin/python -c `from echo_vtt.integrated_runtime import main; raise SystemExit(main())`
+.venv/bin/python -c "from echo_vtt.integrated_runtime import main; raise SystemExit(main())"
 ```
 
 The tray icon should appear. Focus an X11 text application, press Ctrl+Space to start recording, then press Ctrl+Space again to transcribe and insert the result.
@@ -58,7 +58,7 @@ The tray icon should appear. Focus an X11 text application, press Ctrl+Space to 
 
 ## Current limitations
 
-The MVP has focused automated tests, but desktop behavior must be verified interactively on the intended Linux/X11 machine. Some punctuation and Unicode characters may not be injectable through the current X11 mapping. The project records such failures as local unresolved errors rather than discarding the transcript.
+The MVP has focused automated tests, but desktop behavior must be verified interactively on the intended Linux/X11 machine. The current insertion path is one full clipboard paste, avoiding keyboard-layout limits for long, punctuation-rich, and Unicode text. Interactive Linux/X11 validation remains required because a particular target application may reject paste. The transcript remains in local history and the controller returns to idle if insertion fails.
 
 ## OpenAI Build Week submission evidence
 

@@ -48,3 +48,26 @@ def test_toggle_records_then_transcribes_injects_and_saves() -> None:
     assert recording.stopped is True
     assert injector.typed == ['hello world']
     assert store.saved == ['hello world']
+
+
+class FailingInjector:
+    def type_text(self, text: str) -> None:
+        raise RuntimeError("injection failed")
+
+
+def test_injection_failure_returns_controller_to_idle_and_next_toggle_records() -> None:
+    recording = FakeRecording("long transcription with % and unicode ✓")
+    store = FakeStore()
+    controller = DictationController(FakeRecorder(recording), FailingInjector(), store)
+
+    assert controller.toggle() is DictationState.RECORDING
+    try:
+        controller.toggle()
+    except RuntimeError as exc:
+        assert str(exc) == "injection failed"
+    else:
+        raise AssertionError("expected injection failure")
+
+    assert store.saved == ["long transcription with % and unicode ✓"]
+    assert controller.state is DictationState.IDLE
+    assert controller.toggle() is DictationState.RECORDING
