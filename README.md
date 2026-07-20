@@ -42,10 +42,10 @@ Install `alsa-utils` with your distribution package manager if `arecord` is unav
 
 ## Run
 
-Run from the repository root so Python can import the local package:
+Start the detached tray service (it keeps running after the terminal closes):
 
 ```bash
-.venv/bin/python -c "from echo_vtt.integrated_runtime import main; raise SystemExit(main())"
+./scripts/start-echo-location-vtt.sh
 ```
 
 The tray icon should appear. Focus an X11 text application, press Ctrl+Space to start recording, then press Ctrl+Space again to transcribe and insert the result.
