@@ -14,6 +14,10 @@ from .voice import VoiceInputService
 from .x11 import X11TextInjector
 
 
+def configure_tray_application_lifecycle(qt: QApplication) -> None:
+    qt.setQuitOnLastWindowClosed(False)
+
+
 class Events(QObject):
     state_changed = Signal(str)
     error = Signal(str)
@@ -80,6 +84,7 @@ class HotkeyListener(threading.Thread):
 class TrayApplication:
     def __init__(self) -> None:
         self.qt = QApplication([])
+        configure_tray_application_lifecycle(self.qt)
         data_dir = Path.home() / '.local' / 'share' / 'echo-location-vtt'
         self.store = TranscriptStore(data_dir / 'history.sqlite3')
         x11_injector = X11TextInjector()
